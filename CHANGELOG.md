@@ -7,13 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Neutral wording for the GitHub App integration in the governance
+  documentation (`RELEASING.md`, staged workflow notes).
+
 ### Added
 
 - Release and governance baseline: this changelog, `RELEASING.md`,
   GitHub release-note categories (`.github/release.yml`), issue and pull
   request templates, and the staged closed-issue checkbox guard
   (`.github/closed-issue-checkbox-guard.workflow.yml`, activation is an
-  owner step because the Muse GitHub App cannot write workflows).
+  owner step because the GitHub App integration cannot write workflows).
 
 ## [1.0] - 2025-04-17
 
