@@ -40,7 +40,7 @@ Portfolio nutzt [Semantic Versioning](https://semver.org/lang/de/)
 
 ## Automatisierung und Owner-Schritte
 
-- Die Muse GitHub App kann aktuell keine Dateien unter
+- Die GitHub-App-Integration kann aktuell keine Dateien unter
   `.github/workflows/` schreiben (HTTP 403, fehlende
   Workflows-Berechtigung). Deshalb liegt der Closed-Issue-Checkbox-Guard
   als `.github/closed-issue-checkbox-guard.workflow.yml` bereit und muss
