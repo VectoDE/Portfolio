@@ -67,6 +67,35 @@ export default [
           ],
         },
       ],
+      // Fail closed: next-auth would otherwise read the secret itself from
+      // process.env and accept an empty value. Sessions only via
+      // lib/session.ts, tokens only in proxy.ts (with the checked secret).
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next-auth",
+              importNames: ["getServerSession", "unstable_getServerSession"],
+              message: "Use getAppSession() from @/lib/session instead.",
+            },
+            {
+              name: "next-auth/next",
+              importNames: ["getServerSession", "unstable_getServerSession"],
+              message: "Use getAppSession() from @/lib/session instead.",
+            },
+            {
+              name: "next-auth/jwt",
+              importNames: ["getToken"],
+              message: "Only proxy.ts may call getToken, with the checked secret.",
+            },
+            {
+              name: "next-auth/middleware",
+              message: "withAuth reads the raw secret from process.env; see proxy.ts.",
+            },
+          ],
+        },
+      ],
       "@next/next/no-html-link-for-pages": "off",
       "@next/next/no-sync-scripts": "error",
       "@typescript-eslint/consistent-type-imports": [

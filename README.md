@@ -114,7 +114,7 @@ Create a `.env` (or `.env.local`) at the project root. The following variables a
 | --- | --- | --- |
 | `DATABASE_URL` | MySQL connection string consumed by Prisma. Overrides the development default in `prisma/schema.prisma`. | `mysql://user:password@localhost:3306/portfolio` |
 | `NEXTAUTH_URL` | Absolute URL used by NextAuth for callbacks. | `http://localhost:3000` |
-| `NEXTAUTH_SECRET` | Secret used to sign NextAuth JWTs. Generate with `openssl rand -hex 32`. | `f4d1...` |
+| `NEXTAUTH_SECRET` | **Required, no fallback.** Secret used to sign NextAuth JWTs. Generate with `openssl rand -hex 32`. If missing or whitespace-only, auth and session-protected routes fail closed with `500` (checked per request, so `next build` does not need it). | `f4d1...` |
 | `NEXT_PUBLIC_APP_URL` | Public base URL surfaced in emails and share links. | `http://localhost:3000` |
 | `NEXT_PUBLIC_ENABLE_ANALYTICS` | Enable (`true`) or disable (`false`) client-side page view tracking. | `true` |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional verification token injected into `<meta name="google-site-verification">`. | `abc123` |
@@ -126,7 +126,7 @@ Create a `.env` (or `.env.local`) at the project root. The following variables a
 | `ETHEREAL_EMAIL`, `ETHEREAL_PASSWORD` | Optional Ethereal credentials for development previews (fallback transport). | `user@ethereal.email`, `pass` |
 | `LOG_TO_FILE` | Server logs go to `logs/*.log` unless the app runs on Vercel, Netlify or AWS Lambda, where only the console is used. `false` turns file logs off, `true` forces them on. | *(empty)* |
 | `NEXT_PUBLIC_REALTIME_ENABLED` | Opens the Socket.IO connection for live updates when set to `true` (read at build time). Leave it off on hosts without a long-running Node server, such as Vercel. Live updates refresh the page only on a reconnect after a disconnect and on data events, throttled with backoff, never on the 404 page. | `false` |
-| `IP_HASH_SALT` | Secret salt combined with visitor IPs before hashing analytics records. | `super-secret-salt` |
+| `IP_HASH_SALT` | **Required for visitor hashing, no fallback.** Salt combined with visitor IPs before hashing. If missing, page views are counted but no IP hash is stored. | `super-secret-salt` |
 | `ALLOW_REGISTRATION` | Self-service sign-up once at least one account exists. Off unless set to `true`; while it is off, every attempt receives `403`. Accounts created this way get the `Member` role. | `false` |
 | `ADMIN_BOOTSTRAP_EMAIL` | Email address of the first admin. On an empty database only this address can register (compared after trimming, case-insensitive), together with `ADMIN_BOOTSTRAP_TOKEN`, and the account becomes the admin. Unset or empty keeps the first registration closed (`403`). | `you@example.com` |
 | `ADMIN_BOOTSTRAP_TOKEN` | Secret for the first registration, at least 32 characters. It must be entered in the *Setup token* field on `/register` together with `ADMIN_BOOTSTRAP_EMAIL`. Compared in constant time. Unset, empty or shorter than 32 characters keeps the first registration closed (`403`). Has no effect once an account exists; remove it after the setup. | `openssl rand -hex 32` |
