@@ -1,7 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { getServerSession } from "next-auth"
 import { ArrowLeft, ExternalLink, Pencil } from "lucide-react"
 
 type ProjectFeatureItem = {
@@ -20,7 +19,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { authOptions } from "@/lib/auth"
+import { getAppSession } from "@/lib/session"
 import { requireDashboardAdmin } from "@/lib/dashboard-guard"
 import prisma from "@/lib/db"
 
@@ -46,7 +45,7 @@ interface ProjectViewPageProps {
 
 export default async function ProjectViewPage({ params }: Readonly<ProjectViewPageProps>) {
   const { id } = await params
-  const session = await getServerSession(authOptions)
+  const session = await getAppSession()
   // Layout and page render in parallel, so check the admin role here before the query.
   const userId = await requireDashboardAdmin(
     session,

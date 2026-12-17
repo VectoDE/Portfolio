@@ -48,7 +48,7 @@ Third-party services (hosting, SMTP providers, analytics vendors, etc.) are out 
 
 ## Data Handling & Privacy
 
-- Visitor analytics (`PageView`, `Analytics`) hash IP addresses with `IP_HASH_SALT` before persistence to limit personal data exposure.
+- Visitor analytics (`PageView`, `Analytics`) hash IP addresses with `IP_HASH_SALT` before persistence to limit personal data exposure. Without the salt no hash is stored at all, because an unsalted hash of an IPv4 address is reversible.
 - Contact form submissions store names, emails, and messages for follow-up. Administrators should purge or anonymise old messages according to their compliance obligations.
 - Uploaded media is stored on disk at `public/uploads/`. Restrict filesystem permissions in production and prefer object storage for long-term deployments.
 - Email settings and credentials are persisted in `EmailSettings`. Rotate secrets regularly and restrict database access.

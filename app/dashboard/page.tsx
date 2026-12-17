@@ -12,7 +12,6 @@ import {
   Mail,
   type LucideIcon,
 } from "lucide-react"
-import { getServerSession } from "next-auth"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -24,7 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { DashboardHeader } from "@/components/dashboard-header"
-import { authOptions } from "@/lib/auth"
+import { getAppSession } from "@/lib/session"
 import { requireDashboardAdmin } from "@/lib/dashboard-guard"
 import prisma from "@/lib/db"
 
@@ -281,7 +280,7 @@ function ContactStatusBadge({ status }: Readonly<{ status: string }>) {
 
 async function getStats() {
   // Layout and page render in parallel, so check the admin role here before any query.
-  const session = await getServerSession(authOptions)
+  const session = await getAppSession()
   const userId = await requireDashboardAdmin(session)
 
   // Get stats with 30-day changes
