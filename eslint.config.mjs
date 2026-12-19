@@ -19,12 +19,12 @@ export default [
     },
   },
   {
-    // Playwright page scripts are evaluated inside the browser.
+    // CI page scripts: Node, plus functions passed to page.evaluate that run in the browser.
     files: [".github/e2e/**/*.mjs"],
     languageOptions: {
       globals: {
-        ...globals.browser,
         ...globals.node,
+        ...globals.browser,
       },
     },
   },
