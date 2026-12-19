@@ -8,7 +8,8 @@ import { SiteFooter } from "@/components/site-footer"
 import { ProjectsGrid } from "@/components/projects-grid"
 import { ProjectsSkeleton } from "@/components/skeletons/projects-skeleton"
 import { NewsletterForm } from "@/components/newsletter-form"
-import { SectionHeading } from "@/components/section-heading"
+import { getDictionary } from "@/lib/i18n"
+import { getLocale } from "@/lib/locale"
 
 export const dynamic = "force-dynamic"
 
@@ -19,35 +20,45 @@ export const metadata: Metadata = pageMetadata({
   path: "/projects",
 })
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const locale = await getLocale()
+  const t = getDictionary(locale)
+
   return (
     <div className="flex min-h-screen flex-col">
       <MainNav />
 
       <main id="main" className="flex-1">
-        <div className="container px-4 py-12 md:px-6 md:py-20">
-          <SectionHeading
-            as="h1"
-            id="projects-title"
-            title="Projects"
-            description="Most of them started as fixes for my own problems. The open-source ones link to their code."
-          />
-          <div className="mt-12">
-            <Suspense fallback={<ProjectsSkeleton />}>
-              <ProjectsGrid />
-            </Suspense>
+        <section aria-labelledby="projects-title" className="relative overflow-hidden border-b">
+          <div aria-hidden="true" className="blueprint pointer-events-none absolute inset-0" />
+          <div className="container relative px-4 py-12 md:px-6 md:py-20">
+            <p className="micro text-primary">{t.projects.kicker}</p>
+            <h1
+              id="projects-title"
+              className="mt-4 font-display text-5xl leading-[0.98] md:text-7xl"
+            >
+              {t.projects.title}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              {t.projects.description}
+            </p>
           </div>
+        </section>
+
+        <div className="container px-4 py-12 md:px-6 md:py-16">
+          <Suspense fallback={<ProjectsSkeleton />}>
+            <ProjectsGrid />
+          </Suspense>
         </div>
 
         <section aria-labelledby="newsletter-heading" className="border-t bg-card">
-          <div className="container grid gap-8 px-4 py-16 md:grid-cols-2 md:px-6">
+          <div className="container grid gap-8 px-4 py-14 md:grid-cols-2 md:items-center md:px-6 md:py-20">
             <div className="max-w-xl">
               <h2 id="newsletter-heading" className="font-display text-3xl md:text-4xl">
-                New projects by email
+                {t.footer.newsletter}
               </h2>
               <p className="mt-3 leading-relaxed text-muted-foreground">
-                I send a short note when a project launches or changes a lot. You can unsubscribe
-                with one click.
+                {t.footer.newsletterHint}
               </p>
             </div>
             <NewsletterForm showIntro={false} />

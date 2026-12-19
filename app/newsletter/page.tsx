@@ -1,15 +1,13 @@
 import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowUpRight, Mail, ShieldCheck } from "lucide-react"
 
 import { pageMetadata } from "@/lib/seo"
-import Link from "next/link"
-import { CheckCircle, Inbox, MailPlus, ShieldCheck, Sparkles, Users } from "lucide-react"
-
 import { MainNav } from "@/components/main-nav"
 import { SiteFooter } from "@/components/site-footer"
 import { NewsletterForm } from "@/components/newsletter-form"
-import { Card, CardContent } from "@/components/ui/card"
-import { AnimatedSection } from "@/components/animated-section"
-import { AnimatedList } from "@/components/animated-list"
+import { getDictionary } from "@/lib/i18n"
+import { getLocale } from "@/lib/locale"
 
 export const metadata: Metadata = pageMetadata({
   title: "Newsletter",
@@ -18,157 +16,94 @@ export const metadata: Metadata = pageMetadata({
   path: "/newsletter",
 })
 
-export default function NewsletterPage() {
+export default async function NewsletterPage() {
+  const locale = await getLocale()
+  const dictionary = getDictionary(locale)
+  const t = dictionary.newsletterPage
+
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <MainNav />
-        <main id="main" className="flex-1">
-          <AnimatedSection className="w-full py-12 md:py-24 lg:py-32">
-            <div className="container px-4 md:px-6">
-              <div className="flex flex-col items-center justify-center space-y-4 text-center">
-                <div className="space-y-2">
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-display">
-                    Newsletter Control Center
-                  </h1>
-                  <p className="mx-auto max-w-2xl text-muted-foreground md:text-xl">
-                    Choose what you receive, try new features early, and unsubscribe instantly—no
-                    buried links.
-                  </p>
-                  <p className="mx-auto max-w-2xl text-muted-foreground md:text-lg">
-                    I share behind-the-scenes notes from client projects, reflections on community
-                    work in Itzehoe, and early prototypes you can test before public launches.
-                    You'll always know who's writing, why it matters, and how to respond.
-                  </p>
-                </div>
-              </div>
-              <AnimatedList className="mt-12 grid gap-8 lg:grid-cols-[2fr_3fr]" stagger={0.14}>
-                <Card className="border border-border bg-card">
-                  <CardContent className="p-6 space-y-4">
-                    <h2 className="text-2xl font-semibold">Why subscribe?</h2>
-                    <AnimatedList
-                      className="space-y-3 text-sm text-muted-foreground"
-                      stagger={0.12}
-                    >
-                      <div className="flex items-start gap-2">
-                        <CheckCircle className="mt-0.5 h-4 w-4 text-primary" />
-                        <span>
-                          Be the first to review new product launches and detailed case studies.
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <Inbox className="mt-0.5 h-4 w-4 text-primary" />
-                        <span>Receive curated roundups—never more than twice per month.</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <ShieldCheck className="mt-0.5 h-4 w-4 text-primary" />
-                        <span>
-                          One-click unsubscribe and transparent data usage, compliant with GDPR.
-                        </span>
-                      </div>
-                    </AnimatedList>
-                    <div className="rounded-lg border border-dashed border-primary/40 bg-primary/5 p-4 text-left text-sm text-muted-foreground">
-                      <p className="font-medium text-primary">Already on the list?</p>
-                      <p>
-                        Every email includes your personal link to manage preferences. Need it
-                        again? Follow the steps in the
-                        <Link
-                          href="/#faq"
-                          className="font-medium text-primary underline-offset-4 hover:underline"
-                        >
-                          newsletter FAQ
-                        </Link>{" "}
-                        or visit the subscription manager directly when you have your token ready.
-                      </p>
+      <MainNav />
+
+      <main id="main" className="flex-1">
+        <section aria-labelledby="newsletter-title" className="relative overflow-hidden border-b">
+          <div aria-hidden="true" className="blueprint pointer-events-none absolute inset-0" />
+          <div className="container relative px-4 py-12 md:px-6 md:py-20">
+            <p className="micro text-primary">{t.kicker}</p>
+            <h1
+              id="newsletter-title"
+              className="mt-4 max-w-3xl font-display text-5xl leading-[0.98] md:text-7xl"
+            >
+              {t.title}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+              {t.lead}
+            </p>
+          </div>
+        </section>
+
+        <div className="container grid gap-12 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[1fr_26rem] lg:gap-20">
+          <section aria-labelledby="what-heading">
+            <h2 id="what-heading" className="font-display text-3xl md:text-4xl">
+              {t.whatTitle}
+            </h2>
+            <ul className="mt-6 max-w-2xl">
+              {t.items.map((item, index) => (
+                <li key={item.title} className="border-t py-6 first:border-t-0 first:pt-0">
+                  <div className="flex items-baseline gap-4">
+                    <span className="micro shrink-0 text-primary">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-semibold">{item.title}</h3>
+                      <p className="mt-1 leading-relaxed text-muted-foreground">{item.text}</p>
                     </div>
-                  </CardContent>
-                </Card>
-                <Card className="border border-border bg-card">
-                  <CardContent className="p-6">
-                    <NewsletterForm />
-                  </CardContent>
-                </Card>
-              </AnimatedList>
-            </div>
-          </AnimatedSection>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          <AnimatedSection className="w-full py-12 md:py-24 lg:py-32 bg-muted/40">
-            <div className="container px-4 md:px-6">
-              <AnimatedList className="grid gap-8 md:grid-cols-3" initialDelay={0.08}>
-                <Card className="bg-background/80 border border-border">
-                  <CardContent className="p-6 space-y-3">
-                    <MailPlus className="h-6 w-6 text-primary" />
-                    <h3 className="text-lg font-semibold">Choose your updates</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Opt into project launches, technical deep dives, or business announcements
-                      individually.
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="bg-background/80 border border-border">
-                  <CardContent className="p-6 space-y-3">
-                    <ShieldCheck className="h-6 w-6 text-primary" />
-                    <h3 className="text-lg font-semibold">Privacy first</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Your email address is stored securely via Prisma ORM with encrypted
-                      credentials.
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="bg-background/80 border border-border">
-                  <CardContent className="p-6 space-y-3">
-                    <CheckCircle className="h-6 w-6 text-primary" />
-                    <h3 className="text-lg font-semibold">Feedback welcome</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Reply to any email or use the contact form to shape future topics.
-                    </p>
-                  </CardContent>
-                </Card>
-              </AnimatedList>
-            </div>
-          </AnimatedSection>
-
-          <AnimatedSection className="w-full py-12 md:py-24 lg:py-32">
-            <div className="container px-4 md:px-6">
-              <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-                <div className="space-y-2">
-                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-display">
-                    What subscribers receive
-                  </h2>
-                  <p className="mx-auto max-w-2xl text-muted-foreground md:text-xl">
-                    My emails are intentional, occasional, and crafted to represent the
-                    collaborations I'm proud of.
-                  </p>
-                </div>
+          <aside className="space-y-8">
+            <div className="rounded-xl border bg-card p-6">
+              <div className="mb-5 flex items-center gap-2">
+                <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h2 className="text-sm font-semibold">{dictionary.footer.newsletter}</h2>
               </div>
-
-              <AnimatedList className="grid gap-8 md:grid-cols-2" initialDelay={0.08}>
-                <Card className="">
-                  <CardContent className="p-6 space-y-3 text-left">
-                    <Sparkles className="h-8 w-8 text-primary" />
-                    <h3 className="text-xl font-semibold">In-depth breakdowns</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Discover the decisions behind recent launches, complete with architecture
-                      diagrams, accessibility notes, and performance insights.
-                    </p>
-                  </CardContent>
-                </Card>
-                <Card className="">
-                  <CardContent className="p-6 space-y-3 text-left">
-                    <Users className="h-8 w-8 text-primary" />
-                    <h3 className="text-xl font-semibold">Community invitations</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Join beta programmes, office hours, and collaborative sessions where we shape
-                      upcoming features together.
-                    </p>
-                  </CardContent>
-                </Card>
-              </AnimatedList>
+              <NewsletterForm showIntro={false} />
             </div>
-          </AnimatedSection>
-        </main>
-        <SiteFooter />
-      </div>
+
+            <div className="border-t pt-5">
+              <h2 className="font-display text-2xl">{t.manageTitle}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.manageText}</p>
+              <Link
+                href="/unsubscribe"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t.preferencesLink}
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="border-t pt-5">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                {t.privacyTitle}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.privacyText}</p>
+              <Link
+                href="/privacy"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {dictionary.footer.privacy}
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <SiteFooter />
     </div>
   )
 }

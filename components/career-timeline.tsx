@@ -1,51 +1,71 @@
 import { Suspense } from "react"
 
+import { getDictionary } from "@/lib/i18n"
+import { getLocale } from "@/lib/locale"
 import { getAllCareerEntries } from "@/lib/career"
 import { CareerTimelineSkeleton } from "@/components/skeletons/career-timeline-skeleton"
 
-function period(start: Date | string, end: Date | string | null) {
-  // Content only records years reliably, so the timeline shows years.
+function period(start: Date | string, end: Date | string | null, present: string) {
   const from = new Date(start).getUTCFullYear()
-  const to = !end || end === "Present" ? "today" : new Date(end).getUTCFullYear()
-  return from === to ? String(from) : `${from}–${to}`
+  if (!end || end === "Present") return `${from} – ${present}`
+  const to = new Date(end).getUTCFullYear()
+  return from === to ? String(from) : `${from} – ${to}`
 }
 
-async function CareerTimelineContent() {
-  const careerEntries = await getAllCareerEntries()
+async function CareerTimelineContent({ limit }: Readonly<{ limit?: number }>) {
+  const [careerEntries, locale] = await Promise.all([getAllCareerEntries(), getLocale()])
+  const t = getDictionary(locale)
+  // Current roles first, then newest start date; a timeline should open with today.
+  const sorted = [...careerEntries].sort((a, b) => {
+    const aCurrent = !a.endDate || a.endDate === "Present" ? 1 : 0
+    const bCurrent = !b.endDate || b.endDate === "Present" ? 1 : 0
+    if (aCurrent !== bCurrent) return bCurrent - aCurrent
+    return new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+  })
+  const entries = limit ? sorted.slice(0, limit) : sorted
 
-  if (careerEntries.length === 0) {
-    return <p className="text-muted-foreground">No roles listed yet.</p>
+  if (entries.length === 0) {
+    return <p className="text-muted-foreground">{t.about.career.title}: –</p>
   }
 
   return (
-    <ol className="relative max-w-3xl border-l-2 border-border pl-6 sm:pl-8">
-      {careerEntries.map((entry) => (
-        <li key={entry.id} className="relative pb-10 last:pb-0">
-          <span
-            className="absolute -left-[calc(1.5rem+7px)] top-1.5 h-3 w-3 border-2 border-primary bg-background sm:-left-[calc(2rem+7px)]"
-            aria-hidden="true"
-          />
-          <p className="text-sm text-muted-foreground">{period(entry.startDate, entry.endDate)}</p>
-          <h3 className="mt-1 text-lg font-semibold">{entry.position}</h3>
-          <p className="font-medium text-primary">
-            {entry.company}
-            {entry.location ? (
-              <span className="font-normal text-muted-foreground">, {entry.location}</span>
-            ) : null}
-          </p>
-          <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">
-            {entry.description}
-          </p>
+    <ol className="relative">
+      {entries.map((entry) => (
+        <li
+          key={entry.id}
+          className="group relative grid gap-3 border-t py-8 first:border-t-0 first:pt-0 md:grid-cols-[11rem_1fr] md:gap-10 md:py-10"
+        >
+          <div className="flex items-baseline gap-3 md:block">
+            <span
+              aria-hidden="true"
+              className="mt-2 hidden h-2 w-2 shrink-0 rounded-full bg-primary md:mb-3 md:block"
+            />
+            <p className="font-display text-2xl leading-none text-muted-foreground md:text-3xl">
+              {period(entry.startDate, entry.endDate, t.common.present)}
+            </p>
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold md:text-2xl">{entry.position}</h3>
+            <p className="mt-1 text-sm font-medium text-primary">
+              {entry.company}
+              {entry.location ? (
+                <span className="font-normal text-muted-foreground"> · {entry.location}</span>
+              ) : null}
+            </p>
+            <p className="mt-3 max-w-prose leading-relaxed text-muted-foreground">
+              {entry.description}
+            </p>
+          </div>
         </li>
       ))}
     </ol>
   )
 }
 
-export function CareerTimeline() {
+export function CareerTimeline({ limit }: Readonly<{ limit?: number }>) {
   return (
     <Suspense fallback={<CareerTimelineSkeleton />}>
-      <CareerTimelineContent />
+      <CareerTimelineContent limit={limit} />
     </Suspense>
   )
 }

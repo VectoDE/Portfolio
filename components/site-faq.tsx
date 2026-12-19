@@ -1,60 +1,52 @@
-const faqItems = [
-  {
-    question: "Can I register just to leave feedback?",
-    answer:
-      "Yes. A free community profile lets you react to and comment on projects. It gives you no access to admin tools.",
-  },
-  {
-    question: "How do I unsubscribe from the newsletter?",
-    answer:
-      "Every email has an unsubscribe link. It opens a page that shows your address. Unsubscribe with one click or change individual topics, no login needed.",
-  },
-  {
-    question: "Who reads my message?",
-    answer:
-      "Messages from the contact form go straight to my inbox, and I answer them myself by email.",
-  },
-  {
-    question: "Do you send marketing emails after I unsubscribe?",
-    answer: "No. After you unsubscribe, you get no more newsletters unless you sign up again.",
-  },
-]
+import { Plus } from "lucide-react"
 
-export function SiteFAQ() {
+import { getDictionary } from "@/lib/i18n"
+import { getLocale } from "@/lib/locale"
+
+export async function SiteFAQ() {
+  const locale = await getLocale()
+  const t = getDictionary(locale).faq
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
+    mainEntity: t.items.map((item) => ({
       "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   }
 
   return (
-    <section id="faq" className="w-full py-12 md:py-24 lg:py-32">
-      <div className="container px-4 md:px-6">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
-          <div className="space-y-2">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-display">Questions and answers</h2>
-            <p className="mx-auto max-w-2xl text-muted-foreground md:text-xl">
-              Short answers about community profiles, the newsletter and contact.
-            </p>
-          </div>
+    <section id="faq" aria-labelledby="faq-heading" className="border-t">
+      <div className="container grid gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[20rem_1fr] lg:gap-16">
+        <div>
+          <p className="micro text-primary">{t.kicker}</p>
+          <h2 id="faq-heading" className="mt-3 font-display text-4xl md:text-5xl">
+            {t.title}
+          </h2>
+          <p className="mt-4 max-w-sm leading-relaxed text-muted-foreground">{t.description}</p>
         </div>
 
-        <div className="mx-auto grid max-w-3xl gap-6">
-          {faqItems.map((item) => (
-            <div
-              key={item.question}
-              className="rounded-lg border border-border bg-background/80 p-6 text-left shadow-sm"
-            >
-              <h3 className="text-lg font-semibold">{item.question}</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.answer}</p>
-            </div>
+        <div className="border-t">
+          {t.items.map((item, index) => (
+            <details key={item.q} className="group border-b py-5">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-baseline gap-4">
+                  <span className="micro shrink-0 text-muted-foreground">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-lg font-medium leading-snug">{item.q}</span>
+                </span>
+                <Plus
+                  className="mt-1.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-45"
+                  aria-hidden="true"
+                />
+              </summary>
+              <p className="mt-3 max-w-prose pl-10 leading-relaxed text-muted-foreground">
+                {item.a}
+              </p>
+            </details>
           ))}
         </div>
       </div>

@@ -189,8 +189,8 @@ export function CookieBanner() {
                 <div className="space-y-2">
                   <h5 className="font-medium">Necessary</h5>
                   <p className="text-sm text-muted-foreground">
-                    Keeps the site working: your sign-in session, your light or dark theme and this
-                    cookie choice. These are always on.
+                    Keeps the site working: your sign-in session, your light or dark theme, your
+                    language and this cookie choice. These are always on.
                   </p>
                 </div>
 
@@ -229,7 +229,7 @@ export function CookieBanner() {
                       Necessary
                     </Label>
                     <p className="text-sm text-muted-foreground">
-                      Sign-in session, theme and this choice. Always on
+                      Sign-in session, theme, language and this choice. Always on
                     </p>
                   </div>
                   <Switch id="necessary" checked={consent.necessary} disabled />
@@ -252,7 +252,6 @@ export function CookieBanner() {
                     onCheckedChange={() => toggleConsent("analytics")}
                   />
                 </div>
-
               </div>
 
               <div className="flex justify-between mt-6">

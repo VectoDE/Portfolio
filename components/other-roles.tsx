@@ -17,16 +17,16 @@ const roles: OtherRole[] = otherRoles
  */
 export function OtherRoles() {
   return (
-    <ul className="grid max-w-3xl gap-6 sm:grid-cols-2">
+    <ul className="grid max-w-3xl gap-x-10 gap-y-6 sm:grid-cols-2">
       {roles.map((role) => (
-        <li key={role.id}>
-          <p className="text-sm text-muted-foreground">{role.period}</p>
-          <h4 className="mt-1 font-semibold">{role.position}</h4>
-          <p className="text-sm text-muted-foreground">
+        <li key={role.id} className="border-t pt-4">
+          <p className="micro text-muted-foreground">{role.period}</p>
+          <h4 className="mt-2 font-semibold leading-snug">{role.position}</h4>
+          <p className="mt-0.5 text-sm text-muted-foreground">
             {role.company}
             {role.location ? `, ${role.location}` : null}
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{role.description}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{role.description}</p>
         </li>
       ))}
     </ul>

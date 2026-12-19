@@ -77,9 +77,9 @@ const sections = [
   {
     title: "8. Speicherung im Browser und Besuchsstatistik",
     content: [
-      "Notwendig und immer aktiv: das Sitzungscookie nach einer Anmeldung (ein signiertes Token, gelöscht beim Abmelden oder nach Ablauf), Ihre Wahl zwischen hellem und dunklem Design und Ihre Cookie-Entscheidung (beides im lokalen Speicher des Browsers). Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG, weil die Website diese Angaben für die von Ihnen gewünschten Funktionen braucht.",
+      "Notwendig und immer aktiv: das Sitzungscookie nach einer Anmeldung (ein signiertes Token, gelöscht beim Abmelden oder nach Ablauf), Ihre Wahl zwischen hellem und dunklem Design, Ihre Sprache und Ihre Cookie-Entscheidung (im lokalen Speicher des Browsers). Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG, weil die Website diese Angaben für die von Ihnen gewünschten Funktionen braucht.",
       "Nur mit Ihrer Einwilligung: eine eigene Besuchsstatistik. Gezählt werden aufgerufene Seite, Referrer, Browserkennung und die IP-Adresse als SHA-256-Hash; die IP-Adresse selbst wird nicht gespeichert. Das ist eine Pseudonymisierung, keine Anonymisierung. Die Daten bleiben in der Datenbank dieser Website und gehen an niemanden weiter. Rechtsgrundlage sind § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO.",
-      'Ihre Entscheidung gilt 7 Tage, danach fragt die Website erneut. Sie können sie jederzeit über „Cookie-Einstellungen“ im Footer ändern oder widerrufen.',
+      "Ihre Entscheidung gilt 7 Tage, danach fragt die Website erneut. Sie können sie jederzeit über „Cookie-Einstellungen“ im Footer ändern oder widerrufen.",
       "Es gibt keine Werbung, kein Tracking durch Dritte und keine Social-Media-Plugins. Die Schriften sind auf dem eigenen Server eingebunden; beim Laden der Seite geht keine Anfrage an Google oder andere Schriftanbieter.",
     ],
   },

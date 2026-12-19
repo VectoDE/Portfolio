@@ -36,7 +36,8 @@ The platform combines a story-driven marketing site with operational tooling for
 
 ### Public experience
 
-- **Homepage hero (`app/page.tsx`)** – Animated hero visualization, impact metrics sourced from engagement data, and clear call-to-actions.
+- **Homepage (`app/page.tsx`)** – Editorial hero with portrait and availability, selected work, an about teaser with career entries, services, core stack, latest certificates, a UplyTech brand section and contact.
+- **Bilingual interface (DE/EN)** – The public site reads the `locale` cookie (English by default, set from the header switch for a year). Interface copy is translated in `lib/i18n.ts`; database content stays as authored in the dashboard.
 - **About, projects, and skill highlights (`app/about`, `app/projects`, `components/featured-projects.tsx`, `components/skills-showcase.tsx`)** – Curated content sourced from the same data as the dashboard.
 - **Contact funnel (`app/contact`)** – Validated form posts to `POST /api/contacts`, triggers administrative notifications, and optionally sends auto replies.
 - **Newsletter preference centre (`app/newsletter`, `app/unsubscribe`)** – Allows visitors to subscribe, confirm, or adjust granular preferences without exposing the dashboard.
@@ -64,19 +65,19 @@ The platform combines a story-driven marketing site with operational tooling for
 
 ## Technology Stack
 
-| Layer | Technologies |
-| --- | --- |
-| Framework | Next.js 16 (App Router), React 18 |
-| Language | TypeScript, modern ECMAScript |
-| Styling | Tailwind CSS, tailwind-merge, tailwindcss-animate |
-| UI & motion | Radix UI primitives, Framer Motion, React Resizable Panels, Sonner toasts |
-| 3D & visuals | React Three Fiber, @react-three/drei for interactive hero scenes |
-| Forms & state | React Hook Form, Zod validation, Zustand stores |
-| Authentication | NextAuth (credentials provider) with JWT sessions |
-| Data & persistence | Prisma ORM targeting MySQL, SWR for client-side revalidation |
+| Layer                 | Technologies                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| Framework             | Next.js 16 (App Router), React 18                                                        |
+| Language              | TypeScript, modern ECMAScript                                                            |
+| Styling               | Tailwind CSS, tailwind-merge, tailwindcss-animate                                        |
+| UI & motion           | Radix UI primitives, Framer Motion, React Resizable Panels, Sonner toasts                |
+| 3D & visuals          | React Three Fiber, @react-three/drei for interactive hero scenes                         |
+| Forms & state         | React Hook Form, Zod validation, Zustand stores                                          |
+| Authentication        | NextAuth (credentials provider) with JWT sessions                                        |
+| Data & persistence    | Prisma ORM targeting MySQL, SWR for client-side revalidation                             |
 | Email & notifications | Nodemailer with SMTP credentials persisted via Prisma, Ethereal fallback for development |
-| Telemetry & logging | Custom analytics endpoints, Winston logger, hashed visitor identifiers |
-| Tooling | pnpm, TypeScript strict mode, ESLint 9, Prettier 3 |
+| Telemetry & logging   | Custom analytics endpoints, Winston logger, hashed visitor identifiers                   |
+| Tooling               | pnpm, TypeScript strict mode, ESLint 9, Prettier 3                                       |
 
 ## System Architecture
 
@@ -110,28 +111,28 @@ pnpm install
 
 Create a `.env` (or `.env.local`) at the project root. The following variables are consumed throughout the application:
 
-| Variable | Description | Example |
-| --- | --- | --- |
-| `DATABASE_URL` | MySQL connection string consumed by Prisma. Overrides the development default in `prisma/schema.prisma`. | `mysql://user:password@localhost:3306/portfolio` |
-| `NEXTAUTH_URL` | Absolute URL used by NextAuth for callbacks. | `http://localhost:3000` |
-| `NEXTAUTH_SECRET` | **Required, no fallback.** Secret used to sign NextAuth JWTs. Generate with `openssl rand -hex 32`. If missing or whitespace-only, auth and session-protected routes fail closed with `500` (checked per request, so `next build` does not need it). | `f4d1...` |
-| `NEXT_PUBLIC_APP_URL` | Public base URL surfaced in emails and share links. | `http://localhost:3000` |
-| `NEXT_PUBLIC_ENABLE_ANALYTICS` | Enable (`true`) or disable (`false`) client-side page view tracking. | `true` |
-| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional verification token injected into `<meta name="google-site-verification">`. | `abc123` |
-| `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Optional Bing site verification token exposed as `msvalidate.01`. | `xyz789` |
-| `EMAIL_SERVER`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASSWORD` | Default SMTP credentials used when no custom settings exist in the dashboard. | `smtp.sendgrid.net`, `587`, `apikey`, `SG...` |
-| `EMAIL_FROM` | Default `From` header if none is stored in `EmailSettings`. | `Portfolio <noreply@example.com>` |
-| `ADMIN_EMAIL` | Default administrative contact for inbound contact alerts. | `admin@example.com` |
-| `SEND_AUTO_REPLY` | Set to `true` to send automatic acknowledgements for contact submissions. | `false` |
-| `ETHEREAL_EMAIL`, `ETHEREAL_PASSWORD` | Optional Ethereal credentials for development previews (fallback transport). | `user@ethereal.email`, `pass` |
-| `LOG_TO_FILE` | Server logs go to `logs/*.log` unless the app runs on Vercel, Netlify or AWS Lambda, where only the console is used. `false` turns file logs off, `true` forces them on. | *(empty)* |
-| `NEXT_PUBLIC_REALTIME_ENABLED` | Opens the Socket.IO connection for live updates when set to `true` (read at build time). Leave it off on hosts without a long-running Node server, such as Vercel. Live updates refresh the page only on a reconnect after a disconnect and on data events, throttled with backoff, never on the 404 page. | `false` |
-| `IP_HASH_SALT` | **Required for visitor hashing, no fallback.** Salt combined with visitor IPs before hashing. If missing, page views are counted but no IP hash is stored. | `super-secret-salt` |
-| `ALLOW_REGISTRATION` | Self-service sign-up once at least one account exists. Off unless set to `true`; while it is off, every attempt receives `403`. Accounts created this way get the `Member` role. | `false` |
-| `ADMIN_BOOTSTRAP_EMAIL` | Email address of the first admin. On an empty database only this address can register (compared after trimming, case-insensitive), together with `ADMIN_BOOTSTRAP_TOKEN`, and the account becomes the admin. Unset or empty keeps the first registration closed (`403`). | `you@example.com` |
-| `ADMIN_BOOTSTRAP_TOKEN` | Secret for the first registration, at least 32 characters. It must be entered in the *Setup token* field on `/register` together with `ADMIN_BOOTSTRAP_EMAIL`. Compared in constant time. Unset, empty or shorter than 32 characters keeps the first registration closed (`403`). Has no effect once an account exists; remove it after the setup. | `openssl rand -hex 32` |
-| `SEED_ADMIN_EMAIL` | Used by `node prisma/seed.mjs` when no admin exists yet: email of the admin account the content is attached to. | `you@example.com` |
-| `SEED_ADMIN_PASSWORD` | Used by `node prisma/seed.mjs` together with `SEED_ADMIN_EMAIL`. Must pass the registration rule (8 characters to 72 bytes). Without it the seed stops; no password is generated. | *(empty)* |
+| Variable                                                     | Description                                                                                                                                                                                                                                                                                                                                        | Example                                          |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `DATABASE_URL`                                               | MySQL connection string consumed by Prisma. Overrides the development default in `prisma/schema.prisma`.                                                                                                                                                                                                                                           | `mysql://user:password@localhost:3306/portfolio` |
+| `NEXTAUTH_URL`                                               | Absolute URL used by NextAuth for callbacks.                                                                                                                                                                                                                                                                                                       | `http://localhost:3000`                          |
+| `NEXTAUTH_SECRET`                                            | **Required, no fallback.** Secret used to sign NextAuth JWTs. Generate with `openssl rand -hex 32`. If missing or whitespace-only, auth and session-protected routes fail closed with `500` (checked per request, so `next build` does not need it).                                                                                               | `f4d1...`                                        |
+| `NEXT_PUBLIC_APP_URL`                                        | Public base URL surfaced in emails and share links.                                                                                                                                                                                                                                                                                                | `http://localhost:3000`                          |
+| `NEXT_PUBLIC_ENABLE_ANALYTICS`                               | Enable (`true`) or disable (`false`) client-side page view tracking.                                                                                                                                                                                                                                                                               | `true`                                           |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`                       | Optional verification token injected into `<meta name="google-site-verification">`.                                                                                                                                                                                                                                                                | `abc123`                                         |
+| `NEXT_PUBLIC_BING_SITE_VERIFICATION`                         | Optional Bing site verification token exposed as `msvalidate.01`.                                                                                                                                                                                                                                                                                  | `xyz789`                                         |
+| `EMAIL_SERVER`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASSWORD` | Default SMTP credentials used when no custom settings exist in the dashboard.                                                                                                                                                                                                                                                                      | `smtp.sendgrid.net`, `587`, `apikey`, `SG...`    |
+| `EMAIL_FROM`                                                 | Default `From` header if none is stored in `EmailSettings`.                                                                                                                                                                                                                                                                                        | `Portfolio <noreply@example.com>`                |
+| `ADMIN_EMAIL`                                                | Default administrative contact for inbound contact alerts.                                                                                                                                                                                                                                                                                         | `admin@example.com`                              |
+| `SEND_AUTO_REPLY`                                            | Set to `true` to send automatic acknowledgements for contact submissions.                                                                                                                                                                                                                                                                          | `false`                                          |
+| `ETHEREAL_EMAIL`, `ETHEREAL_PASSWORD`                        | Optional Ethereal credentials for development previews (fallback transport).                                                                                                                                                                                                                                                                       | `user@ethereal.email`, `pass`                    |
+| `LOG_TO_FILE`                                                | Server logs go to `logs/*.log` unless the app runs on Vercel, Netlify or AWS Lambda, where only the console is used. `false` turns file logs off, `true` forces them on.                                                                                                                                                                           | _(empty)_                                        |
+| `NEXT_PUBLIC_REALTIME_ENABLED`                               | Opens the Socket.IO connection for live updates when set to `true` (read at build time). Leave it off on hosts without a long-running Node server, such as Vercel. Live updates refresh the page only on a reconnect after a disconnect and on data events, throttled with backoff, never on the 404 page.                                         | `false`                                          |
+| `IP_HASH_SALT`                                               | **Required for visitor hashing, no fallback.** Salt combined with visitor IPs before hashing. If missing, page views are counted but no IP hash is stored.                                                                                                                                                                                         | `super-secret-salt`                              |
+| `ALLOW_REGISTRATION`                                         | Self-service sign-up once at least one account exists. Off unless set to `true`; while it is off, every attempt receives `403`. Accounts created this way get the `Member` role.                                                                                                                                                                   | `false`                                          |
+| `ADMIN_BOOTSTRAP_EMAIL`                                      | Email address of the first admin. On an empty database only this address can register (compared after trimming, case-insensitive), together with `ADMIN_BOOTSTRAP_TOKEN`, and the account becomes the admin. Unset or empty keeps the first registration closed (`403`).                                                                           | `you@example.com`                                |
+| `ADMIN_BOOTSTRAP_TOKEN`                                      | Secret for the first registration, at least 32 characters. It must be entered in the _Setup token_ field on `/register` together with `ADMIN_BOOTSTRAP_EMAIL`. Compared in constant time. Unset, empty or shorter than 32 characters keeps the first registration closed (`403`). Has no effect once an account exists; remove it after the setup. | `openssl rand -hex 32`                           |
+| `SEED_ADMIN_EMAIL`                                           | Used by `node prisma/seed.mjs` when no admin exists yet: email of the admin account the content is attached to.                                                                                                                                                                                                                                    | `you@example.com`                                |
+| `SEED_ADMIN_PASSWORD`                                        | Used by `node prisma/seed.mjs` together with `SEED_ADMIN_EMAIL`. Must pass the registration rule (8 characters to 72 bytes). Without it the seed stops; no password is generated.                                                                                                                                                                  | _(empty)_                                        |
 
 > **Tip:** Whenever you introduce a new environment variable, document it in this table and surface an onboarding default inside the relevant API route.
 
@@ -171,7 +172,7 @@ Self-service registration is disabled by default. After the first admin exists, 
 A fresh installation has no accounts. To stop strangers from claiming a newly deployed, publicly reachable instance, the first account needs a pre-configured address and a secret token:
 
 1. Set `ADMIN_BOOTSTRAP_EMAIL` to your own email address and `ADMIN_BOOTSTRAP_TOKEN` to a random secret of at least 32 characters (for example `openssl rand -hex 32`) in the environment of the running app (for example `.env` or your hosting provider's settings), then restart or redeploy.
-2. Open `/register`, sign up with exactly that address and paste the token into the *Setup token* field. Case and surrounding spaces of the address do not matter; the token must match exactly (surrounding spaces are ignored). The account receives the admin role.
+2. Open `/register`, sign up with exactly that address and paste the token into the _Setup token_ field. Case and surrounding spaces of the address do not matter; the token must match exactly (surrounding spaces are ignored). The account receives the admin role.
 3. Remove `ADMIN_BOOTSTRAP_TOKEN` (and optionally `ADMIN_BOOTSTRAP_EMAIL`) afterwards. Both only matter while the database has no accounts; once an account exists they have no effect.
 
 > **Upgrading an instance that has no account yet:** since `ADMIN_BOOTSTRAP_TOKEN` was introduced, an empty instance stays closed until the token is set as well. Setting only `ADMIN_BOOTSTRAP_EMAIL` is no longer enough. Instances that already have an account are not affected.

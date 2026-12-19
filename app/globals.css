@@ -73,6 +73,10 @@
   * {
     @apply border-border;
   }
+  html {
+    scroll-padding-top: 5.5rem;
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background font-sans text-foreground;
     font-feature-settings: "ss01";
@@ -122,6 +126,38 @@
 
 .animate-fade-in {
   animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@layer components {
+  /* Small uppercase label used for section indexes and metadata. */
+  .micro {
+    @apply text-[11px] font-semibold uppercase leading-none tracking-[0.18em];
+  }
+
+  /* Faint engineering-paper dot grid, used behind the hero. */
+  .blueprint {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-position: center;
+    mask-image: linear-gradient(to bottom, black, transparent 88%);
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+    opacity: 0.45;
+  }
 }
 
 @keyframes slideInFromBottom {

@@ -19,7 +19,7 @@ export default async function DashboardLayout({
   await requireDashboardAdmin(session)
 
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div lang="en" className="relative min-h-screen flex flex-col">
       <div className="relative z-10 flex-1 flex flex-col">
         <DashboardNav />
         <main className="flex-1 p-4 md:p-8 overflow-auto">

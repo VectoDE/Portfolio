@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { useToast } from "@/components/ui/use-toast"
+import { useI18n } from "@/hooks/use-i18n"
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address" }),
@@ -20,6 +21,8 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export function NewsletterForm({ showIntro = true }: Readonly<{ showIntro?: boolean }>) {
+  const { t } = useI18n()
+  const copy = t.newsletterForm
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
 
@@ -44,19 +47,19 @@ export function NewsletterForm({ showIntro = true }: Readonly<{ showIntro?: bool
 
       if (!response.ok) {
         const error = await response.json()
-        throw new Error(error.message || "Something went wrong")
+        throw new Error(error.message || copy.errorText)
       }
 
       toast({
-        title: "Subscription successful!",
-        description: "Please check your email to confirm your subscription.",
+        title: copy.successTitle,
+        description: copy.successText,
       })
       form.reset()
     } catch (error) {
       console.error("Subscription error:", error)
       toast({
-        title: "Subscription failed",
-        description: error instanceof Error ? error.message : "Something went wrong",
+        title: copy.errorTitle,
+        description: error instanceof Error ? error.message : copy.errorText,
         variant: "destructive",
       })
     } finally {
@@ -68,10 +71,8 @@ export function NewsletterForm({ showIntro = true }: Readonly<{ showIntro?: bool
     <div className="w-full max-w-md mx-auto">
       {showIntro ? (
         <div className="text-center mb-4">
-          <h3 className="text-lg font-medium">Subscribe to my newsletter</h3>
-          <p className="text-sm text-muted-foreground">
-            Get notified about new projects, skills, and career updates
-          </p>
+          <h3 className="text-lg font-medium">{copy.title}</h3>
+          <p className="text-sm text-muted-foreground">{copy.description}</p>
         </div>
       ) : null}
 
@@ -83,7 +84,7 @@ export function NewsletterForm({ showIntro = true }: Readonly<{ showIntro?: bool
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <Input placeholder="Your name (optional)" {...field} />
+                  <Input placeholder={copy.namePlaceholder} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -98,7 +99,7 @@ export function NewsletterForm({ showIntro = true }: Readonly<{ showIntro?: bool
                 <FormControl>
                   <div className="relative">
                     <Mail className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-                    <Input placeholder="Your email address" className="pl-10" {...field} />
+                    <Input placeholder={copy.emailPlaceholder} className="pl-10" {...field} />
                   </div>
                 </FormControl>
                 <FormMessage />
@@ -110,21 +111,21 @@ export function NewsletterForm({ showIntro = true }: Readonly<{ showIntro?: bool
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Subscribing...
+                {copy.subscribing}
               </>
             ) : (
-              "Subscribe"
+              copy.subscribe
             )}
           </Button>
         </form>
       </Form>
 
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        Prefer to opt out? Manage your inbox anytime on the{" "}
+        {copy.manageBefore}{" "}
         <Link href="/unsubscribe" className="text-primary underline-offset-4 hover:underline">
-          newsletter preferences page
+          {copy.manageLink}
         </Link>
-        .
+        {copy.manageAfter}
       </p>
     </div>
   )
