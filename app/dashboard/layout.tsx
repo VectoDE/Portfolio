@@ -1,9 +1,8 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { getServerSession } from "next-auth"
 
 import { DashboardNav } from "@/components/dashboard-nav"
-import { authOptions } from "@/lib/auth"
+import { getAppSession } from "@/lib/session"
 import { requireDashboardAdmin } from "@/lib/dashboard-guard"
 
 export const metadata: Metadata = {
@@ -16,7 +15,7 @@ export default async function DashboardLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // The middleware only sees the role stored in the session token. Check the role in the
   // database here as well, so demoted or deleted accounts lose access right away.
-  const session = await getServerSession(authOptions)
+  const session = await getAppSession()
   await requireDashboardAdmin(session)
 
   return (
