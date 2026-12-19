@@ -1,7 +1,7 @@
-let userConfig = undefined
+let userConfig
 try {
   userConfig = await import("./v0-user-next.config")
-} catch (e) {
+} catch {
   // ignore error
 }
 
@@ -65,16 +65,8 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   typescript: {
     ignoreBuildErrors: true,
-  },
-  experimental: {
-    webpackBuildWorker: true,
-    parallelServerBuildTraces: true,
-    parallelServerCompiles: true,
   },
   async headers() {
     return [

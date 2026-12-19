@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
 
-import { authOptions } from "@/lib/auth"
+import { requireAdmin } from "@/lib/authz"
 import prisma from "@/lib/db"
-import { sendTestEmail } from "@/lib/email"
 
 // GET /api/settings/email - Get email settings
 export async function GET(_req: Request) {
   try {
-    const session = await getServerSession(authOptions)
+    const auth = await requireAdmin()
 
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    if (!auth.ok) {
+      return auth.response
     }
 
     let emailSettings = await prisma.emailSettings.findFirst()
@@ -47,20 +45,20 @@ export async function GET(_req: Request) {
 // POST /api/settings/email - Update email settings
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions)
+    const auth = await requireAdmin()
 
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    if (!auth.ok) {
+      return auth.response
     }
 
     const data = await req.json()
     const { adminEmail, emailFrom, smtpServer, smtpPort, smtpUser, smtpPassword, sendAutoReply } =
       data
 
-    let emailSettings = await prisma.emailSettings.findFirst()
+    const emailSettings = await prisma.emailSettings.findFirst()
 
     if (emailSettings) {
-      emailSettings = await prisma.emailSettings.update({
+      await prisma.emailSettings.update({
         where: { id: emailSettings.id },
         data: {
           adminEmail,
@@ -73,7 +71,7 @@ export async function POST(req: Request) {
         },
       })
     } else {
-      emailSettings = await prisma.emailSettings.create({
+      await prisma.emailSettings.create({
         data: {
           adminEmail,
           emailFrom,
@@ -92,57 +90,6 @@ export async function POST(req: Request) {
     })
   } catch (error) {
     console.error("Error updating email settings:", error)
-    return NextResponse.json({ error: "Something went wrong" }, { status: 500 })
-  }
-}
-
-interface TestRouteParams {
-  params: Promise<{
-    test: string
-  }>
-}
-
-// POST /api/settings/email/test - Send test email
-export async function PUT(req: Request, { params }: TestRouteParams) {
-  const { test } = await params
-
-  if (test !== "test") {
-    return NextResponse.json({ error: "Invalid endpoint" }, { status: 404 })
-  }
-
-  try {
-    const session = await getServerSession(authOptions)
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    const data = await req.json()
-    const { email } = data
-
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 })
-    }
-
-    const result = await sendTestEmail(email)
-
-    if (result.success) {
-      return NextResponse.json({
-        success: true,
-        message: "Test email sent successfully",
-      })
-    } else {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Failed to send test email",
-          error: result.error,
-        },
-        { status: 500 },
-      )
-    }
-  } catch (error) {
-    console.error("Error sending test email:", error)
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 })
   }
 }

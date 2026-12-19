@@ -75,7 +75,7 @@ export interface Career {
   position: string
   company: string
   startDate: Date | string
-  endDate: string | Date | "Present"
+  endDate: string | Date
   description: string
   logoUrl: string | null
   location: string | null
@@ -205,6 +205,21 @@ export interface ProjectComment {
   createdAt: Date | string
   updatedAt: Date | string
   user?: Pick<User, "id" | "name" | "imageUrl">
+}
+
+/**
+ * Public representation of a project comment, as returned by the public
+ * comments API and rendered on project pages. Deliberately contains no
+ * user id, project-internal ids or e-mail addresses.
+ */
+export interface PublicProjectComment {
+  id: string
+  content: string
+  createdAt: string
+  author: {
+    name: string | null
+    imageUrl: string | null
+  }
 }
 
 export interface ProjectReaction {

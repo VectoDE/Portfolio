@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 
 import prisma from "@/lib/db"
+import { readSecret } from "@/lib/env"
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -53,10 +54,9 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     session: ({ session, token }) => {
       const imageFromToken = typeof token.image === "string" ? token.image : null
+      const sessionImage = typeof session.user?.image === "string" ? session.user.image : null
       const imageUrlFromToken =
-        typeof token.imageUrl === "string"
-          ? token.imageUrl
-          : imageFromToken ?? (typeof session.user?.image === "string" ? session.user.image : null)
+        typeof token.imageUrl === "string" ? token.imageUrl : (imageFromToken ?? sessionImage)
 
       return {
         ...session,
@@ -82,5 +82,7 @@ export const authOptions: NextAuthOptions = {
       return token
     },
   },
-  secret: process.env.NEXTAUTH_SECRET || "your-default-secret-do-not-use-in-production",
+  // No fallback (fail closed): auth route, getAppSession() and proxy reject
+  // before next-auth can read the raw value from process.env.
+  secret: readSecret("NEXTAUTH_SECRET"),
 }

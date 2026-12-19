@@ -1,6 +1,6 @@
 # Portfolio Platform
 
-A production-ready personal portfolio and creator operations platform built with **Next.js 15**, **TypeScript**, and **Prisma**. The application delivers a polished public marketing site backed by an authenticated dashboard that manages projects, skills, certificates, career entries, newsletters, analytics, and inbound contact workflows. Email automation, granular subscription preferences, and engagement features (comments, reactions, and community highlights) are implemented end to end.
+A production-ready personal portfolio and creator operations platform built with **Next.js 16**, **TypeScript**, and **Prisma**. The application delivers a polished public marketing site backed by an authenticated dashboard that manages projects, skills, certificates, career entries, newsletters, analytics, and inbound contact workflows. Email automation, granular subscription preferences, and engagement features (comments, reactions, and community highlights) are implemented end to end.
 
 ## Table of Contents
 
@@ -16,6 +16,8 @@ A production-ready personal portfolio and creator operations platform built with
   - [Environment Variables](#environment-variables)
   - [Database Setup](#database-setup)
   - [Optional: Seed Sample Content](#optional-seed-sample-content)
+  - [User Registration](#user-registration)
+  - [First-Time Setup (Admin Account)](#first-time-setup-admin-account)
   - [Running the App](#running-the-app)
 - [Quality Assurance](#quality-assurance)
 - [Project Structure](#project-structure)
@@ -64,7 +66,7 @@ The platform combines a story-driven marketing site with operational tooling for
 
 | Layer | Technologies |
 | --- | --- |
-| Framework | Next.js 15 (App Router), React 18 |
+| Framework | Next.js 16 (App Router), React 18 |
 | Language | TypeScript, modern ECMAScript |
 | Styling | Tailwind CSS, tailwind-merge, tailwindcss-animate |
 | UI & motion | Radix UI primitives, Framer Motion, React Resizable Panels, Sonner toasts |
@@ -88,7 +90,7 @@ The platform combines a story-driven marketing site with operational tooling for
 
 ### Prerequisites
 
-- **Node.js** ≥ 18.18.0
+- **Node.js** ≥ 20.9.0
 - **pnpm** ≥ 9.0.0 (enable with `corepack enable pnpm` if not installed)
 - **MySQL** 8.x (local instance, Docker container, or managed service such as PlanetScale)
 
@@ -112,7 +114,7 @@ Create a `.env` (or `.env.local`) at the project root. The following variables a
 | --- | --- | --- |
 | `DATABASE_URL` | MySQL connection string consumed by Prisma. Overrides the development default in `prisma/schema.prisma`. | `mysql://user:password@localhost:3306/portfolio` |
 | `NEXTAUTH_URL` | Absolute URL used by NextAuth for callbacks. | `http://localhost:3000` |
-| `NEXTAUTH_SECRET` | Secret used to sign NextAuth JWTs. Generate with `openssl rand -hex 32`. | `f4d1...` |
+| `NEXTAUTH_SECRET` | **Required, no fallback.** Secret used to sign NextAuth JWTs. Generate with `openssl rand -hex 32`. If missing or whitespace-only, auth and session-protected routes fail closed with `500` (checked per request, so `next build` does not need it). | `f4d1...` |
 | `NEXT_PUBLIC_APP_URL` | Public base URL surfaced in emails and share links. | `http://localhost:3000` |
 | `NEXT_PUBLIC_ENABLE_ANALYTICS` | Enable (`true`) or disable (`false`) client-side page view tracking. | `true` |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional verification token injected into `<meta name="google-site-verification">`. | `abc123` |
@@ -122,7 +124,12 @@ Create a `.env` (or `.env.local`) at the project root. The following variables a
 | `ADMIN_EMAIL` | Default administrative contact for inbound contact alerts. | `admin@example.com` |
 | `SEND_AUTO_REPLY` | Set to `true` to send automatic acknowledgements for contact submissions. | `false` |
 | `ETHEREAL_EMAIL`, `ETHEREAL_PASSWORD` | Optional Ethereal credentials for development previews (fallback transport). | `user@ethereal.email`, `pass` |
-| `IP_HASH_SALT` | Secret salt combined with visitor IPs before hashing analytics records. | `super-secret-salt` |
+| `LOG_TO_FILE` | Server logs go to `logs/*.log` unless the app runs on Vercel, Netlify or AWS Lambda, where only the console is used. `false` turns file logs off, `true` forces them on. | *(empty)* |
+| `NEXT_PUBLIC_REALTIME_ENABLED` | Opens the Socket.IO connection for live updates when set to `true` (read at build time). Leave it off on hosts without a long-running Node server, such as Vercel. Live updates refresh the page only on a reconnect after a disconnect and on data events, throttled with backoff, never on the 404 page. | `false` |
+| `IP_HASH_SALT` | **Required for visitor hashing, no fallback.** Salt combined with visitor IPs before hashing. If missing, page views are counted but no IP hash is stored. | `super-secret-salt` |
+| `ALLOW_REGISTRATION` | Self-service sign-up once at least one account exists. Off unless set to `true`; while it is off, every attempt receives `403`. Accounts created this way get the `Member` role. | `false` |
+| `ADMIN_BOOTSTRAP_EMAIL` | Email address of the first admin. On an empty database only this address can register (compared after trimming, case-insensitive), together with `ADMIN_BOOTSTRAP_TOKEN`, and the account becomes the admin. Unset or empty keeps the first registration closed (`403`). | `you@example.com` |
+| `ADMIN_BOOTSTRAP_TOKEN` | Secret for the first registration, at least 32 characters. It must be entered in the *Setup token* field on `/register` together with `ADMIN_BOOTSTRAP_EMAIL`. Compared in constant time. Unset, empty or shorter than 32 characters keeps the first registration closed (`403`). Has no effect once an account exists; remove it after the setup. | `openssl rand -hex 32` |
 
 > **Tip:** Whenever you introduce a new environment variable, document it in this table and surface an onboarding default inside the relevant API route.
 
@@ -144,13 +151,33 @@ Create a `.env` (or `.env.local`) at the project root. The following variables a
 
 ### Optional: Seed Sample Content
 
-A helper endpoint exists to populate the database with an admin user and representative content. After running `pnpm dev`, execute:
+There is no HTTP seed endpoint; `/api/seed` was removed because it is needless attack surface. Sample content is loaded with the Prisma seed script (`prisma/seed.mjs`) from the command line, never through the running app.
 
-```bash
-curl -X POST http://localhost:3000/api/seed
-```
+### User Registration
 
-The seeding script creates an `admin@example.com` user (password `password123`) alongside demo projects, certificates, skills, and career entries.
+Self-service registration is disabled by default. After the first admin exists, `/api/register` answers `403` unless `ALLOW_REGISTRATION=true` is set; accounts created that way get the `Member` role and never become admins.
+
+### First-Time Setup (Admin Account)
+
+A fresh installation has no accounts. To stop strangers from claiming a newly deployed, publicly reachable instance, the first account needs a pre-configured address and a secret token:
+
+1. Set `ADMIN_BOOTSTRAP_EMAIL` to your own email address and `ADMIN_BOOTSTRAP_TOKEN` to a random secret of at least 32 characters (for example `openssl rand -hex 32`) in the environment of the running app (for example `.env` or your hosting provider's settings), then restart or redeploy.
+2. Open `/register`, sign up with exactly that address and paste the token into the *Setup token* field. Case and surrounding spaces of the address do not matter; the token must match exactly (surrounding spaces are ignored). The account receives the admin role.
+3. Remove `ADMIN_BOOTSTRAP_TOKEN` (and optionally `ADMIN_BOOTSTRAP_EMAIL`) afterwards. Both only matter while the database has no accounts; once an account exists they have no effect.
+
+> **Upgrading an instance that has no account yet:** since `ADMIN_BOOTSTRAP_TOKEN` was introduced, an empty instance stays closed until the token is set as well. Setting only `ADMIN_BOOTSTRAP_EMAIL` is no longer enough. Instances that already have an account are not affected.
+
+If `ADMIN_BOOTSTRAP_EMAIL` or `ADMIN_BOOTSTRAP_TOKEN` is missing, empty or the token is shorter than 32 characters, or a different address or token is used, the first registration is refused with `403` and the same message as a closed registration. While the database is empty this also applies to malformed JSON and missing fields; the usual `400` checks (for example a password shorter than 8 characters) only run once address and token match. The server log records why (`Initial registration refused: ...`) without logging the submitted address. The check is repeated inside the database transaction, so two parallel first registrations cannot both succeed.
+
+Request bodies for `/api/register` are limited to 16 KB. The body is always read (up to that limit) before the route decides anything, so an empty instance and a closed one respond the same way, also in timing. A larger body is refused with the same `403` while the database is empty or registration is closed, and with `413` (`Request body is too large.`) only when registration is open. If a parallel sign-up with the same address hits the unique constraint, open registration answers `409` (`Registration could not be completed.`); during the first registration it stays the generic `403`.
+
+#### Right after the first deploy
+
+Do the first-time setup immediately after deploying, before you share the URL:
+
+1. Register with the `ADMIN_BOOTSTRAP_EMAIL` address and the `ADMIN_BOOTSTRAP_TOKEN` as described above.
+2. Sign in with the new account and check that the admin dashboard opens. Only then is the setup complete.
+3. Remove `ADMIN_BOOTSTRAP_TOKEN` from the environment. Keep the token secret until then: it is what stops someone who knows the (often public) address from claiming the instance first.
 
 ### Running the App
 
@@ -171,6 +198,7 @@ Run these scripts locally before pushing changes:
 - `pnpm lint` – ESLint with Next.js rules.
 - `pnpm lint:fix` – Auto-fix lint violations where possible.
 - `pnpm typecheck` – TypeScript in `--noEmit` mode.
+- `pnpm test` – Unit tests in `tests/` with the built-in Node.js test runner (Node.js 22 or newer).
 - `pnpm format:check` / `pnpm format` – Enforce Prettier style guidelines.
 - `pnpm validate` – Convenience script chaining linting and type checks.
 
@@ -219,7 +247,7 @@ Key route handlers live under `app/api/*`:
 - `upload` – Authenticated media uploads with MIME/size guards and filesystem persistence.
 - `logger` – Client log forwarding to the Winston-based server logger.
 
-All endpoints enforce authentication where appropriate, validate inputs with Zod or manual guards, and surface descriptive error messages.
+Management endpoints require an authenticated account with the admin role (`lib/authz.ts`); endpoints for a signed-in user only touch that user's own data. All endpoints validate inputs with Zod or manual guards and surface descriptive error messages.
 
 ## Email & Newsletter Workflows
 
@@ -231,7 +259,7 @@ All endpoints enforce authentication where appropriate, validate inputs with Zod
 
 - `lib/track-pageview.ts` sends anonymised page view events to `POST /api/analytics/pageview`, hashing IP addresses with `IP_HASH_SALT` to protect visitor privacy.
 - Aggregated metrics (totals, unique visitors, time windows) are exposed via `GET /api/analytics/pageview` and rendered in dashboard charts.
-- The Winston logger in `lib/logger.ts` writes to rotating files under `logs/` and to the console during development. Client-originated logs can be forwarded to the `logger` API for investigation.
+- The Winston logger in `lib/logger.ts` writes to files under `logs/` (not rotated; rotate them with the host, e.g. logrotate) and to the console during development. On Vercel, Netlify and AWS Lambda it only writes to the console (see `LOG_TO_FILE`). Client-originated logs can be forwarded to the `logger` API for investigation.
 
 ## Deployment Notes
 

@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server"
 import { createHash } from "node:crypto"
 
+import { requireAdmin } from "@/lib/authz"
 import prisma from "@/lib/db"
+import { readSecret, reportMissingSecret } from "@/lib/env"
+import { PAGEVIEW_RATE_LIMIT } from "@/lib/rate-limit"
+import { checkRateLimit, getRequestIp, rateLimitExceeded } from "@/lib/rate-limit-store"
 
 type DateRangeFilter = {
   gte?: Date
@@ -15,6 +19,12 @@ interface PageViewWhereInput {
 
 export async function POST(req: Request) {
   try {
+    const rateLimit = await checkRateLimit(req, PAGEVIEW_RATE_LIMIT)
+
+    if (!rateLimit.allowed) {
+      return rateLimitExceeded(rateLimit)
+    }
+
     const data = await req.json()
     const { path, userAgent, referrer, consentGranted } = data
 
@@ -26,11 +36,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid path" }, { status: 400 })
     }
 
-    const forwarded = req.headers.get("x-forwarded-for")
-    const ip = forwarded ? forwarded.split(/, /)[0] : null
-    const ipHash = ip
-      ? createHash("sha256").update(`${process.env.IP_HASH_SALT ?? ""}${ip}`).digest("hex")
-      : null
+    // Same address as the rate limit uses; the first x-forwarded-for entry could be forged.
+    const clientIp = getRequestIp(req)
+    const ip = clientIp === "unknown" ? null : clientIp
+    // No fallback: without a salt the hash of an IPv4 address is brute-force
+    // reversible. If IP_HASH_SALT is missing, no hash is stored and it is logged.
+    const ipHashSalt = readSecret("IP_HASH_SALT")
+    if (!ipHashSalt) {
+      reportMissingSecret("IP_HASH_SALT")
+    }
+    const ipHash =
+      ip && ipHashSalt ? createHash("sha256").update(`${ipHashSalt}${ip}`).digest("hex") : null
 
     const pageView = await prisma.pageView.create({
       data: {
@@ -50,6 +66,12 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   try {
+    const auth = await requireAdmin()
+
+    if (!auth.ok) {
+      return auth.response
+    }
+
     const { searchParams } = new URL(req.url)
     const path = searchParams.get("path")
     const period = searchParams.get("period") || "30" // Default to 30 days

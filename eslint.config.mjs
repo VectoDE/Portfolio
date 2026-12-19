@@ -1,20 +1,24 @@
 import js from "@eslint/js"
-import { FlatCompat } from "@eslint/eslintrc"
 import nextPlugin from "@next/eslint-plugin-next"
 import reactHooks from "eslint-plugin-react-hooks"
 import reactRefresh from "eslint-plugin-react-refresh"
 import globals from "globals"
 import tseslint from "typescript-eslint"
 
-const compat = new FlatCompat({
-  baseDirectory: import.meta.dirname,
-})
-
 export default [
   {
-    ignores: [".next/**", "node_modules/**", "dist/**"],
+    ignores: [".next/**", "node_modules/**", "dist/**", "out/**", "build/**", "coverage/**", "public/**"],
   },
-  ...compat.config({ extends: ["plugin:@next/next/recommended"] }),
+  {
+    // Config files and scripts at the root run in Node.
+    files: ["**/*.{mjs,cjs}"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  nextPlugin.configs.recommended,
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -30,7 +34,6 @@ export default [
       },
     },
     plugins: {
-      "@next/next": nextPlugin,
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
     },
@@ -61,6 +64,35 @@ export default [
             "sidebarMenuButtonVariants",
             "toastVariants",
             "toggleVariants",
+          ],
+        },
+      ],
+      // Fail closed: next-auth would otherwise read the secret itself from
+      // process.env and accept an empty value. Sessions only via
+      // lib/session.ts, tokens only in proxy.ts (with the checked secret).
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next-auth",
+              importNames: ["getServerSession", "unstable_getServerSession"],
+              message: "Use getAppSession() from @/lib/session instead.",
+            },
+            {
+              name: "next-auth/next",
+              importNames: ["getServerSession", "unstable_getServerSession"],
+              message: "Use getAppSession() from @/lib/session instead.",
+            },
+            {
+              name: "next-auth/jwt",
+              importNames: ["getToken"],
+              message: "Only proxy.ts may call getToken, with the checked secret.",
+            },
+            {
+              name: "next-auth/middleware",
+              message: "withAuth reads the raw secret from process.env; see proxy.ts.",
+            },
           ],
         },
       ],
