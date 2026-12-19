@@ -1,7 +1,7 @@
 "use client"
 
 import { Children, isValidElement, type ReactNode } from "react"
-import { motion } from "framer-motion"
+import { motion, type Variants } from "framer-motion"
 
 interface AnimatedListProps {
   children: ReactNode
@@ -20,7 +20,7 @@ const containerVariants = {
   }),
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 18 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
 }
