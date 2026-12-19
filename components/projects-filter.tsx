@@ -3,23 +3,19 @@
 import { useMemo, useState } from "react"
 
 import { ProjectCard } from "@/components/project-card"
+import { useI18n } from "@/hooks/use-i18n"
+import { formatMessage } from "@/lib/i18n"
+import { technologiesOf } from "@/lib/project-tech"
 import type { Project } from "@/types/database"
-
-const ALL = "All"
-
-function technologiesOf(project: Project) {
-  return project.technologies
-    .split(",")
-    .map((tech) => tech.trim())
-    .filter(Boolean)
-}
 
 /**
  * All projects with a filter by technology. Only technologies used by at least two projects
  * become filter buttons, so every button narrows the list instead of picking one project.
  */
 export function ProjectsFilter({ projects }: Readonly<{ projects: Project[] }>) {
-  const [active, setActive] = useState(ALL)
+  const { t } = useI18n()
+  const all = t.projects.all
+  const [active, setActive] = useState<string | null>(null)
 
   const options = useMemo(() => {
     const counts = new Map<string, number>()
@@ -32,33 +28,43 @@ export function ProjectsFilter({ projects }: Readonly<{ projects: Project[] }>) 
       .map(([tech]) => tech)
   }, [projects])
 
-  const visible = active === ALL ? projects : projects.filter((project) => technologiesOf(project).includes(active))
+  const visible = active
+    ? projects.filter((project) => technologiesOf(project).includes(active))
+    : projects
+  const buttons = [all, ...options]
 
   return (
     <div>
       {options.length > 0 ? (
-        <div role="group" aria-label="Filter projects by technology" className="flex flex-wrap gap-2">
-          {[ALL, ...options].map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={active === option}
-              onClick={() => setActive(option)}
-              className="min-h-11 rounded-md border px-3 py-2 text-sm transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-            >
-              {option}
-            </button>
-          ))}
+        <div role="group" aria-label={t.projects.filterLabel} className="flex flex-wrap gap-2">
+          {buttons.map((option) => {
+            const isActive = (active ?? all) === option
+            return (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActive(option === all ? null : option)}
+                className="min-h-11 rounded-full border px-4 py-2 text-sm transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              >
+                {option}
+              </button>
+            )
+          })}
         </div>
       ) : null}
       <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
-        {visible.length === projects.length
-          ? `${projects.length} projects`
-          : `${visible.length} of ${projects.length} projects use ${active}`}
+        {active
+          ? formatMessage(t.projects.countFiltered, {
+              visible: visible.length,
+              total: projects.length,
+              tech: active,
+            })
+          : formatMessage(t.projects.countAll, { count: projects.length })}
       </p>
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {visible.map((project) => (
-          <ProjectCard key={project.id} project={project} headingLevel="h2" />
+      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+        {visible.map((project, index) => (
+          <ProjectCard key={project.id} project={project} headingLevel="h2" index={index + 1} />
         ))}
       </div>
     </div>

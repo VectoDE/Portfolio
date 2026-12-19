@@ -3,20 +3,27 @@ import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
 import { Suspense } from "react"
 import Link from "next/link"
-import { Mail } from "lucide-react"
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { FeaturedProjects } from "@/components/featured-projects"
-import { SkillsShowcase } from "@/components/skills-showcase"
+import { CareerTimeline } from "@/components/career-timeline"
 import { CertificatesShowcase } from "@/components/certificates-showcase"
+import { CopyEmail } from "@/components/copy-email"
 import { MainNav } from "@/components/main-nav"
-import { SiteFooter } from "@/components/site-footer"
-import { ProjectsSkeleton } from "@/components/skeletons/projects-skeleton"
-import { CertificatesShowcaseSkeleton } from "@/components/skeletons/certificates-showcase-skeleton"
-import { SiteFAQ } from "@/components/site-faq"
+import { ProjectRow } from "@/components/project-row"
+import { ProjectsEmpty } from "@/components/project-card"
 import { Portrait } from "@/components/portrait"
 import { SectionHeading } from "@/components/section-heading"
+import { SiteFAQ } from "@/components/site-faq"
+import { SiteFooter } from "@/components/site-footer"
+import { SkillsShowcase } from "@/components/skills-showcase"
+import { UplyTechBand } from "@/components/uplytech-band"
+import { ProjectsSkeleton } from "@/components/skeletons/projects-skeleton"
+import { CertificatesShowcaseSkeleton } from "@/components/skeletons/certificates-showcase-skeleton"
 import { profile } from "@/lib/content"
+import { getDictionary } from "@/lib/i18n"
+import { getLocale } from "@/lib/locale"
+import { getAllProjects, getFeaturedProjects } from "@/lib/projects"
 
 export const metadata: Metadata = pageMetadata({
   title: `${profile.name} | Full-stack developer in Itzehoe`,
@@ -28,89 +35,198 @@ export const metadata: Metadata = pageMetadata({
 
 export const revalidate = 0
 
-const facts = [
-  { term: "Based in", detail: profile.location },
-  { term: "Coding since", detail: String(profile.codingSince) },
-  { term: "Languages", detail: profile.languages.join(", ") },
-]
+async function FeaturedWork() {
+  const featured = await getFeaturedProjects(4)
+  const projects = featured.length > 0 ? featured : (await getAllProjects()).slice(0, 4)
 
-export default function Home() {
+  if (projects.length === 0) {
+    return <ProjectsEmpty />
+  }
+
+  return (
+    <div className="border-b">
+      {projects.map((project, index) => (
+        <ProjectRow key={project.id} project={project} index={index + 1} />
+      ))}
+    </div>
+  )
+}
+
+export default async function Home() {
+  const locale = await getLocale()
+  const t = getDictionary(locale)
+
+  const facts = [
+    { term: t.home.facts.basedIn, detail: t.home.facts.place },
+    { term: t.home.facts.role, detail: t.home.facts.roleValue },
+    { term: t.home.facts.codingSince, detail: String(profile.codingSince) },
+    { term: t.home.facts.languages, detail: t.home.facts.languagesValue },
+  ]
+
   return (
     <div className="flex min-h-screen flex-col">
       <MainNav />
 
       <main id="main" className="flex-1">
-        <section className="container px-4 pb-16 pt-10 md:px-6 md:pb-24 md:pt-16">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-            <div className="order-2 max-w-2xl lg:order-1">
-              <p className="text-base text-muted-foreground">
-                {profile.jobTitle}, {profile.role.charAt(0).toLowerCase() + profile.role.slice(1)}
+        <section aria-labelledby="hero-heading" className="relative overflow-hidden border-b">
+          <div aria-hidden="true" className="blueprint pointer-events-none absolute inset-0" />
+          <div className="container relative grid gap-12 px-4 pb-14 pt-10 md:px-6 md:pb-20 md:pt-16 lg:grid-cols-[1fr_21rem] lg:items-end lg:gap-16 xl:grid-cols-[1fr_24rem]">
+            <div className="max-w-3xl">
+              <p
+                className="animate-rise inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1 text-xs font-medium"
+                style={{ animationDelay: "0ms" }}
+              >
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-50 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                </span>
+                {t.home.availability}
               </p>
-              <h1 className="font-display mt-3 text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-                {profile.name}
+
+              <p
+                className="animate-rise micro mt-8 text-primary"
+                style={{ animationDelay: "60ms" }}
+              >
+                {t.home.eyebrow}
+              </p>
+              <h1
+                id="hero-heading"
+                className="animate-rise mt-4 font-display text-[clamp(3.25rem,9vw,7rem)] leading-[0.94] tracking-[-0.02em]"
+                style={{ animationDelay: "120ms" }}
+              >
+                Tim Hauke
               </h1>
-              <p className="mt-6 text-lg leading-relaxed md:text-xl">{profile.summary}</p>
-              <p className="mt-4 leading-relaxed text-muted-foreground">{profile.availability}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg">
-                  <Link href="/projects">See projects</Link>
+              <p
+                className="animate-rise mt-6 max-w-2xl text-xl leading-relaxed md:text-2xl"
+                style={{ animationDelay: "180ms" }}
+              >
+                {t.home.lead}
+              </p>
+              <p
+                className="animate-rise mt-3 text-muted-foreground"
+                style={{ animationDelay: "240ms" }}
+              >
+                {t.home.secondary}
+              </p>
+
+              <div
+                className="animate-rise mt-8 flex flex-wrap items-center gap-3"
+                style={{ animationDelay: "300ms" }}
+              >
+                <Button asChild size="lg" className="rounded-full">
+                  <Link href="/projects">
+                    {t.home.ctaWork}
+                    <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/contact">Send a message</Link>
-                </Button>
+                <CopyEmail email={profile.contact.email} />
               </div>
-              <dl className="mt-10 grid gap-x-8 gap-y-4 border-t pt-6 sm:grid-cols-3">
-                {facts.map((fact) => (
-                  <div key={fact.term}>
-                    <dt className="text-sm text-muted-foreground">{fact.term}</dt>
-                    <dd className="mt-1 font-medium">{fact.detail}</dd>
-                  </div>
-                ))}
-              </dl>
             </div>
-            <div className="order-1 mx-auto w-full max-w-[14rem] sm:max-w-xs lg:order-2 lg:max-w-sm">
+
+            <div
+              className="animate-rise mx-auto w-full max-w-[15rem] sm:max-w-xs lg:max-w-none"
+              style={{ animationDelay: "180ms" }}
+            >
               <div className="inspector-frame">
                 <Portrait
                   priority
-                  sizes="(min-width: 1024px) 384px, (min-width: 640px) 320px, 224px"
+                  sizes="(min-width: 1024px) 384px, (min-width: 640px) 320px, 240px"
                   className="aspect-[4/5] bg-white"
                 />
                 <span className="inspector-handle" aria-hidden="true" />
               </div>
+              <div className="mt-6 flex items-center justify-between gap-4 border-t pt-3 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.home.facts.place}
+                </span>
+                <span className="font-medium tracking-[0.14em]">DE / EN</span>
+              </div>
+            </div>
+          </div>
+
+          <dl className="relative border-t">
+            <div className="container grid grid-cols-2 gap-px bg-border px-0 md:grid-cols-4">
+              {facts.map((fact) => (
+                <div key={fact.term} className="bg-background px-4 py-5 md:px-6">
+                  <dt className="micro text-muted-foreground">{fact.term}</dt>
+                  <dd className="mt-2 text-sm font-medium leading-snug">{fact.detail}</dd>
+                </div>
+              ))}
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="work-heading" className="container px-4 py-16 md:px-6 md:py-24">
+          <SectionHeading
+            id="work-heading"
+            kicker={t.home.work.kicker}
+            title={t.home.work.title}
+            description={t.home.work.description}
+            action={{ href: "/projects", label: t.home.work.action }}
+          />
+          <div className="mt-10">
+            <Suspense fallback={<ProjectsSkeleton />}>
+              <FeaturedWork />
+            </Suspense>
+          </div>
+        </section>
+
+        <section aria-labelledby="about-heading" className="border-t bg-card">
+          <div className="container px-4 py-16 md:px-6 md:py-24">
+            <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
+              <div>
+                <SectionHeading
+                  id="about-heading"
+                  kicker={t.home.about.kicker}
+                  title={t.home.about.title}
+                  description={t.home.about.description}
+                  action={{ href: "/about", label: t.home.about.action }}
+                />
+                <dl className="mt-10 grid gap-6 sm:grid-cols-2">
+                  <div>
+                    <dt className="micro text-muted-foreground">{t.about.facts.focus}</dt>
+                    <dd className="mt-2 leading-relaxed">{t.about.facts.focusValue}</dd>
+                  </div>
+                  <div>
+                    <dt className="micro text-muted-foreground">{t.about.facts.openTo}</dt>
+                    <dd className="mt-2 leading-relaxed">{t.home.availability}</dd>
+                  </div>
+                </dl>
+              </div>
+              <div>
+                <h3 className="micro text-muted-foreground">{t.about.jump.career}</h3>
+                <div className="mt-6">
+                  <CareerTimeline limit={3} />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="services-heading" className="border-t bg-card">
+        <section aria-labelledby="services-heading" className="border-t">
           <div className="container px-4 py-16 md:px-6 md:py-24">
             <SectionHeading
               id="services-heading"
-              title="What I do"
-              description="For companies, clubs and founders."
+              kicker={t.home.services.kicker}
+              title={t.home.services.title}
+              description={t.home.services.description}
             />
-            <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
-              {profile.services.map((service) => (
-                <li key={service} className="border-t py-5 leading-relaxed">
-                  {service}
+            <ol className="mt-10 grid gap-x-12 md:grid-cols-2">
+              {t.home.services.items.map((service, index) => (
+                <li key={service.title} className="border-t py-6">
+                  <div className="flex items-baseline gap-4">
+                    <span className="micro shrink-0 text-primary">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-xl font-semibold">{service.title}</h3>
+                  </div>
+                  <p className="mt-2 max-w-prose pl-10 leading-relaxed text-muted-foreground">
+                    {service.text}
+                  </p>
                 </li>
               ))}
-            </ul>
-          </div>
-        </section>
-
-        <section aria-labelledby="projects-heading" className="border-t">
-          <div className="container px-4 py-16 md:px-6 md:py-24">
-            <SectionHeading
-              id="projects-heading"
-              title="Selected projects"
-              description="Apps and tools I build and run myself."
-              action={{ href: "/projects", label: "All projects" }}
-            />
-            <div className="mt-10">
-              <Suspense fallback={<ProjectsSkeleton />}>
-                <FeaturedProjects />
-              </Suspense>
-            </div>
+            </ol>
           </div>
         </section>
 
@@ -118,9 +234,10 @@ export default function Home() {
           <div className="container px-4 py-16 md:px-6 md:py-24">
             <SectionHeading
               id="stack-heading"
-              title="Day-to-day stack"
-              description="What I reach for first on client work."
-              action={{ href: "/about#stack", label: "Full stack" }}
+              kicker={t.home.stack.kicker}
+              title={t.home.stack.title}
+              description={t.home.stack.description}
+              action={{ href: "/about#stack", label: t.home.stack.action }}
             />
             <div className="mt-10">
               <SkillsShowcase levels={["Core"]} />
@@ -132,9 +249,10 @@ export default function Home() {
           <div className="container px-4 py-16 md:px-6 md:py-24">
             <SectionHeading
               id="certificates-heading"
-              title="Latest certificates"
-              description="Courses from freeCodeCamp, LinkedIn Learning and Programming Hub."
-              action={{ href: "/about#certificates", label: "All certificates" }}
+              kicker={t.home.certificates.kicker}
+              title={t.home.certificates.title}
+              description={t.home.certificates.description}
+              action={{ href: "/about#certificates", label: t.home.certificates.action }}
             />
             <div className="mt-10">
               <Suspense fallback={<CertificatesShowcaseSkeleton />}>
@@ -144,26 +262,30 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="contact-heading" className="border-t bg-card">
-          <div className="container grid gap-8 px-4 py-16 md:grid-cols-[1.2fr_1fr] md:items-end md:px-6 md:py-24">
-            <div className="max-w-2xl">
-              <h2 id="contact-heading" className="font-display text-4xl md:text-5xl">
-                Have a project in mind?
+        <UplyTechBand />
+
+        <section aria-labelledby="contact-heading" className="border-t">
+          <div className="container grid gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <p className="micro text-primary">{t.home.contact.kicker}</p>
+              <h2
+                id="contact-heading"
+                className="mt-4 max-w-3xl font-display text-5xl leading-[0.98] md:text-7xl"
+              >
+                {t.home.contact.title}
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                {profile.contact.note}
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+                {t.home.contact.text}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 md:justify-end">
-              <Button asChild size="lg">
-                <Link href="/contact">Write a message</Link>
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
+              <Button asChild size="lg" className="rounded-full">
+                <Link href="/contact">
+                  {t.home.contact.cta}
+                  <ArrowUpRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href={`mailto:${profile.contact.email}`}>
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  {profile.contact.email}
-                </a>
-              </Button>
+              <CopyEmail email={profile.contact.email} compact />
             </div>
           </div>
         </section>

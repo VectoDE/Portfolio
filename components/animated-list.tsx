@@ -1,7 +1,7 @@
 "use client"
 
 import { Children, isValidElement, type ReactNode } from "react"
-import { motion, type Variants } from "framer-motion"
+import { motion, useReducedMotion, type Variants } from "framer-motion"
 
 interface AnimatedListProps {
   children: ReactNode
@@ -33,7 +33,18 @@ function getChildKey(child: ReactNode, position: number): string {
   return `item-${position}`
 }
 
-export function AnimatedList({ children, className, initialDelay = 0, stagger = 0.08 }: Readonly<AnimatedListProps>) {
+export function AnimatedList({
+  children,
+  className,
+  initialDelay = 0,
+  stagger = 0.08,
+}: Readonly<AnimatedListProps>) {
+  const reduceMotion = useReducedMotion()
+
+  if (reduceMotion) {
+    return <div className={className}>{children}</div>
+  }
+
   return (
     <motion.div
       className={className}

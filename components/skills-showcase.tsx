@@ -1,5 +1,7 @@
 import { Suspense } from "react"
 
+import { getDictionary } from "@/lib/i18n"
+import { getLocale } from "@/lib/locale"
 import { getAllSkills } from "@/lib/skills"
 import { SkillsShowcaseSkeleton } from "@/components/skeletons/skills-showcase-skeleton"
 import type { Skill } from "@/types/database"
@@ -31,37 +33,43 @@ function groupByCategory(skills: Skill[]) {
 }
 
 async function SkillsContent({ levels }: Readonly<{ levels?: string[] }>) {
-  const allSkills = await getAllSkills()
+  const [allSkills, locale] = await Promise.all([getAllSkills(), getLocale()])
+  const t = getDictionary(locale)
   const skills = levels ? allSkills.filter((skill) => levels.includes(skill.level)) : allSkills
 
   if (skills.length === 0) {
-    return <p className="text-muted-foreground">No technologies listed yet.</p>
+    return <p className="text-muted-foreground">{t.stack.empty}</p>
   }
 
   return (
-    <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-      {groupByCategory(skills).map(([category, items]) => (
-        <section key={category} aria-label={category}>
-          <h3 className="border-b pb-2 text-sm font-semibold">{category}</h3>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {items.map((skill) => (
-              <li
-                key={skill.id}
-                className={
-                  skill.level === "Core"
-                    ? "rounded-md border border-primary px-2.5 py-1 text-sm font-medium"
-                    : "rounded-md border px-2.5 py-1 text-sm"
-                }
-              >
-                {skill.name}
-                {skill.level === "Core" && !levels ? (
-                  <span className="sr-only"> (core)</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div>
+      <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {groupByCategory(skills).map(([category, items]) => (
+          <section key={category} aria-label={category}>
+            <h3 className="micro border-b pb-2.5 text-foreground">
+              {t.stack.categories[category] ?? category}
+            </h3>
+            <ul className="mt-4 flex flex-wrap gap-1.5">
+              {items.map((skill) => (
+                <li
+                  key={skill.id}
+                  className={
+                    skill.level === "Core"
+                      ? "rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-sm font-medium text-primary"
+                      : "rounded-full border px-3 py-1 text-sm text-muted-foreground"
+                  }
+                >
+                  {skill.name}
+                  {skill.level === "Core" && !levels ? (
+                    <span className="sr-only"> (core)</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      {!levels ? <p className="mt-8 text-xs text-muted-foreground">{t.stack.coreLegend}</p> : null}
     </div>
   )
 }
