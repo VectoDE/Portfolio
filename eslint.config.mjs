@@ -7,7 +7,26 @@ import tseslint from "typescript-eslint"
 
 export default [
   {
-    ignores: [".next/**", "node_modules/**", "dist/**"],
+    ignores: [".next/**", "node_modules/**", "dist/**", "out/**", "build/**", "coverage/**", "public/**"],
+  },
+  {
+    // Config files and scripts at the root run in Node.
+    files: ["**/*.{mjs,cjs}"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
+    // Playwright page scripts are evaluated inside the browser.
+    files: [".github/e2e/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
   },
   nextPlugin.configs.recommended,
   js.configs.recommended,
@@ -55,6 +74,35 @@ export default [
             "sidebarMenuButtonVariants",
             "toastVariants",
             "toggleVariants",
+          ],
+        },
+      ],
+      // Fail closed: next-auth would otherwise read the secret itself from
+      // process.env and accept an empty value. Sessions only via
+      // lib/session.ts, tokens only in proxy.ts (with the checked secret).
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next-auth",
+              importNames: ["getServerSession", "unstable_getServerSession"],
+              message: "Use getAppSession() from @/lib/session instead.",
+            },
+            {
+              name: "next-auth/next",
+              importNames: ["getServerSession", "unstable_getServerSession"],
+              message: "Use getAppSession() from @/lib/session instead.",
+            },
+            {
+              name: "next-auth/jwt",
+              importNames: ["getToken"],
+              message: "Only proxy.ts may call getToken, with the checked secret.",
+            },
+            {
+              name: "next-auth/middleware",
+              message: "withAuth reads the raw secret from process.env; see proxy.ts.",
+            },
           ],
         },
       ],

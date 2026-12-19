@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
 import type { Session } from "next-auth"
 
-import { authOptions } from "@/lib/auth"
 import { decideAuthz } from "@/lib/authz-decision"
 import prisma from "@/lib/db"
+import { AuthConfigurationError, getAppSession } from "@/lib/session"
 
 export const ADMIN_ROLE = "Admin"
 
@@ -24,6 +23,13 @@ function forbidden(): AuthzResult {
   return { ok: false, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) }
 }
 
+function misconfigured(): AuthzResult {
+  return {
+    ok: false,
+    response: NextResponse.json({ error: "Server configuration error" }, { status: 500 }),
+  }
+}
+
 function isAuthenticatedSession(session: Session | null): session is AuthenticatedSession {
   return typeof session?.user?.id === "string" && session.user.id.length > 0
 }
@@ -33,7 +39,16 @@ function isAuthenticatedSession(session: Session | null): session is Authenticat
  * check below does not need a second lookup.
  */
 async function authorize(requiredRole?: string): Promise<AuthzResult> {
-  const session = await getServerSession(authOptions)
+  // Fail closed: Without a valid secret no session can be verified reliably.
+  let session: Session | null
+  try {
+    session = await getAppSession()
+  } catch (error) {
+    if (error instanceof AuthConfigurationError) {
+      return misconfigured()
+    }
+    throw error
+  }
 
   if (!isAuthenticatedSession(session)) {
     return unauthorized()

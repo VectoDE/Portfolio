@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer"
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div data-not-found="" className="flex min-h-screen flex-col">
       <MainNav />
       <main id="main" className="container flex flex-1 flex-col justify-center px-4 py-20 md:px-6">
         <p className="text-sm text-muted-foreground">Error 404</p>

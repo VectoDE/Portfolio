@@ -3,6 +3,7 @@ import { createHash } from "crypto"
 
 import { requireAdmin } from "@/lib/authz"
 import prisma from "@/lib/db"
+import { readSecret, reportMissingSecret } from "@/lib/env"
 import { PAGEVIEW_RATE_LIMIT } from "@/lib/rate-limit"
 import { checkRateLimit, getRequestIp, rateLimitExceeded } from "@/lib/rate-limit-store"
 
@@ -38,9 +39,14 @@ export async function POST(req: Request) {
     // Same address as the rate limit uses; the first x-forwarded-for entry could be forged.
     const clientIp = getRequestIp(req)
     const ip = clientIp === "unknown" ? null : clientIp
-    const ipHash = ip
-      ? createHash("sha256").update(`${process.env.IP_HASH_SALT ?? ""}${ip}`).digest("hex")
-      : null
+    // No fallback: without a salt the hash of an IPv4 address is brute-force
+    // reversible. If IP_HASH_SALT is missing, no hash is stored and it is logged.
+    const ipHashSalt = readSecret("IP_HASH_SALT")
+    if (!ipHashSalt) {
+      reportMissingSecret("IP_HASH_SALT")
+    }
+    const ipHash =
+      ip && ipHashSalt ? createHash("sha256").update(`${ipHashSalt}${ip}`).digest("hex") : null
 
     const pageView = await prisma.pageView.create({
       data: {
