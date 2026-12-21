@@ -151,9 +151,10 @@ export function FileUpload({
       <div className="flex flex-col gap-3">
         {isImage && isSafeImageSource(preview) && (
           <div className="relative h-[150px] w-full max-w-[200px] overflow-hidden rounded-md border">
+            {/* Scheme allowlist above, URI encoding here: the preview URL is user-controlled. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={preview}
+              src={encodeURI(preview)}
               alt="Preview"
               className="h-full w-full object-cover"
               loading="lazy"

@@ -365,6 +365,7 @@ export default async function ProjectPage({ params }: Readonly<ProjectPageProps>
           </section>
         </article>
 
+        {/* JSON-LD for crawlers. `<` is escaped so project data cannot break out of the script tag. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
