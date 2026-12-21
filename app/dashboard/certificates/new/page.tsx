@@ -182,7 +182,7 @@ export default function NewCertificatePage() {
                   <div className="relative overflow-hidden rounded-md border">
                     <div className="aspect-video relative w-full max-w-md">
                       <Image
-                        src={imagePreview || "/placeholder.svg"}
+                        src={imagePreview}
                         alt="Certificate preview"
                         fill
                         className="object-contain"

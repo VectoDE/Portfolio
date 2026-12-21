@@ -51,7 +51,7 @@ export async function withContentFallback<T>(read: () => Promise<T>, fallback: (
   try {
     return await read()
   } catch (error) {
-    console.error(`Database read failed for ${label}, using static content`, error)
+    console.error("Database read failed for %s, using static content", label, error)
     return fallback()
   }
 }

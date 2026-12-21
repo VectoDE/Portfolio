@@ -304,7 +304,7 @@ export default function NewSkillPage() {
                       <div className="relative overflow-hidden rounded-md border">
                         <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-md border bg-muted p-2">
                           <Image
-                            src={iconPreview || "/placeholder.svg"}
+                            src={iconPreview}
                             alt="Icon preview"
                             width={64}
                             height={64}

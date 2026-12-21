@@ -18,6 +18,12 @@ interface FileUploadProps {
   isImage?: boolean
 }
 
+const SAFE_IMAGE_SOURCE = /^(?:https?:\/\/|blob:|data:image\/|\/)/i
+
+function isSafeImageSource(value: string | null): value is string {
+  return value !== null && SAFE_IMAGE_SOURCE.test(value)
+}
+
 async function uploadFileToServer(file: File): Promise<{ imageUrl: string; originalName?: string }> {
   const formData = new FormData()
   formData.append("file", file)
@@ -143,11 +149,11 @@ export function FileUpload({
       <Label htmlFor={id}>{label}</Label>
 
       <div className="flex flex-col gap-3">
-        {isImage && preview && (
+        {isImage && isSafeImageSource(preview) && (
           <div className="relative h-[150px] w-full max-w-[200px] overflow-hidden rounded-md border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={preview || "/placeholder.svg"}
+              src={preview}
               alt="Preview"
               className="h-full w-full object-cover"
               loading="lazy"

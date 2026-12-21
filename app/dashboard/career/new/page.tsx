@@ -183,7 +183,7 @@ export default function NewCareerPage() {
                 {logoPreview ? (
                   <div className="relative h-16 w-16 overflow-hidden rounded-md border">
                     <Image
-                      src={logoPreview || "/placeholder.svg"}
+                      src={logoPreview}
                       alt="Company logo preview"
                       fill
                       className="object-cover"

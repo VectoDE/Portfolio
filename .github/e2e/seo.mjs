@@ -24,8 +24,12 @@ const problems = []
 const rows = []
 
 function meta(html, attr, name) {
-  const pattern = new RegExp(`<meta[^>]+${attr}="${name}"[^>]*content="([^"]*)"`, "i")
-  return html.match(pattern)?.[1] ?? null
+  for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const element = tag[0]
+    if (!element.includes(`${attr}="${name}"`)) continue
+    return element.match(/\bcontent="([^"]*)"/i)?.[1] ?? null
+  }
+  return null
 }
 
 for (const route of [...indexable, ...noindex]) {

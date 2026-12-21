@@ -367,7 +367,7 @@ export default async function ProjectPage({ params }: Readonly<ProjectPageProps>
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
         />
       </main>
 
