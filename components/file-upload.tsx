@@ -171,6 +171,23 @@ export function FileUpload({
           </div>
         )}
 
+        {isImage && preview && !isSafeImageSource(preview) && (
+          <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/20 max-w-md">
+            <File className="h-5 w-5 text-muted-foreground" />
+            <span className="text-sm truncate flex-1">{fileName || "Preview not available"}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={clearFile}
+              className="h-7 px-2 text-destructive"
+            >
+              <X className="h-3.5 w-3.5 mr-1" />
+              Remove
+            </Button>
+          </div>
+        )}
+
         {!isImage && value && (
           <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/20 max-w-md">
             <File className="h-5 w-5 text-muted-foreground" />
@@ -188,7 +205,7 @@ export function FileUpload({
           </div>
         )}
 
-        {(!preview && isImage) || (!value && !isImage) ? (
+        {(isImage && !isSafeImageSource(preview)) || (!isImage && !value) ? (
           <div className="flex items-center gap-2">
             <Input
               ref={fileInputRef}
