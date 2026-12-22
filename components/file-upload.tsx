@@ -18,6 +18,12 @@ interface FileUploadProps {
   isImage?: boolean
 }
 
+const SAFE_IMAGE_SOURCE = /^(?:https?:\/\/|blob:|data:image\/|\/)/i
+
+function isSafeImageSource(value: string | null): value is string {
+  return value !== null && SAFE_IMAGE_SOURCE.test(value)
+}
+
 async function uploadFileToServer(file: File): Promise<{ imageUrl: string; originalName?: string }> {
   const formData = new FormData()
   formData.append("file", file)
@@ -143,11 +149,12 @@ export function FileUpload({
       <Label htmlFor={id}>{label}</Label>
 
       <div className="flex flex-col gap-3">
-        {isImage && preview && (
+        {isImage && isSafeImageSource(preview) && (
           <div className="relative h-[150px] w-full max-w-[200px] overflow-hidden rounded-md border">
+            {/* Scheme allowlist above, URI encoding here: the preview URL is user-controlled. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={preview || "/placeholder.svg"}
+              src={encodeURI(preview)}
               alt="Preview"
               className="h-full w-full object-cover"
               loading="lazy"
@@ -160,6 +167,23 @@ export function FileUpload({
               onClick={clearFile}
             >
               <X className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
+        {isImage && preview && !isSafeImageSource(preview) && (
+          <div className="flex items-center gap-2 p-3 border rounded-md bg-muted/20 max-w-md">
+            <File className="h-5 w-5 text-muted-foreground" />
+            <span className="text-sm truncate flex-1">{fileName || "Preview not available"}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={clearFile}
+              className="h-7 px-2 text-destructive"
+            >
+              <X className="h-3.5 w-3.5 mr-1" />
+              Remove
             </Button>
           </div>
         )}
@@ -181,7 +205,7 @@ export function FileUpload({
           </div>
         )}
 
-        {(!preview && isImage) || (!value && !isImage) ? (
+        {(isImage && !isSafeImageSource(preview)) || (!isImage && !value) ? (
           <div className="flex items-center gap-2">
             <Input
               ref={fileInputRef}

@@ -119,16 +119,9 @@
   "overrides": {
     "cookie": "^0.7.2"
   },
-  "pnpm": {
-    "overrides": {
-      "cookie": "^0.7.2",
-      "@prisma/config>deepmerge-ts": "^8.0.2",
-      "effect": "^3.22.1"
-    }
-  },
   "engines": {
     "node": ">=20.9.0",
     "pnpm": ">=9.0.0"
   },
-  "packageManager": "pnpm@10.13.1"
+  "packageManager": "pnpm@10.34.10"
 }

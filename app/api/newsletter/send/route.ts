@@ -91,10 +91,10 @@ export async function POST(req: Request) {
         if (result.success) {
           sentCount++
         } else {
-          console.error(`Failed to send email to ${subscriber.email}:`, result.error)
+          console.error("Failed to send email to %s:", subscriber.email, result.error)
         }
       } catch (err) {
-        console.error(`Error sending email to ${subscriber.email}:`, err)
+        console.error("Error sending email to %s:", subscriber.email, err)
       }
     }
 
